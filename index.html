@@ -1,26 +1,34 @@
-<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#070817"><title>刘诗怡 · Christmas</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b1b"><meta name="description" content="Merry Christmas — 愿星光与温柔，永远围绕你。">
+<title>圣诞快乐 · Merry Christmas</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070817;color:#fff;font-family:Segoe UI,Microsoft YaHei,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-header{position:absolute;top:4%;width:100%;text-align:center;z-index:2;pointer-events:none}h1{font-size:clamp(30px,7vw,64px);margin:0;letter-spacing:.14em;color:#ffe5f5;text-shadow:0 0 18px #f4b9e6,0 0 44px #b7caff}.subtitle{letter-spacing:.34em;color:#dce4ff;margin-top:8px}.wish{font-size:14px;color:#d9caff;letter-spacing:.12em;margin-top:12px}
-.photo-wrap{position:absolute;z-index:3;left:4.5%;top:42%;width:clamp(90px,16vw,150px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.top-photo{display:block;width:100%;height:clamp(115px,19vw,175px);padding:4px;border:1px solid #e8d8ff;border-radius:10px;background:#f6eaff;object-fit:cover;box-shadow:none;animation:none}.photo-wish{font-size:clamp(12px,1.5vw,17px);line-height:1.8;letter-spacing:.08em;color:#f5dff5;text-shadow:0 0 8px #d8b9ff;}
-
-.footer{position:absolute;bottom:3%;width:100%;text-align:center;color:#c9d4ff99;font-size:12px;pointer-events:none;z-index:2}
-@media(max-width:600px){.photo-wrap{left:3%;top:40%;width:clamp(72px,22vw,100px);gap:8px}.top-photo{height:clamp(100px,28vw,125px)}.photo-wish{font-size:11px;letter-spacing:.02em}.footer{font-size:10px}}
-</style></head><body><canvas id="c"></canvas><header><h1>刘诗怡</h1><div class="subtitle">MERRY CHRISTMAS</div></header><div class="photo-wrap"><img class="top-photo" src="photos/1.jpg" alt="照片"><div class="photo-wish">✦ 愿星光与温柔，永远围绕你 ✦</div></div><div class="footer">30,000 粒子升腾凝聚 · 拖动旋转 · 点击绽放烟花</div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#202044 0%,#10142b 42%,#070914 100%);color:#fff;font-family:Georgia,"Times New Roman","PingFang SC","Microsoft YaHei",serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.overlay{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.42) 100%)}
+main{position:relative;z-index:2;height:100%;display:flex;align-items:center;flex-direction:column;text-align:center;padding:clamp(25px,6vh,65px) 18px 25px;pointer-events:none}
+.kicker{font-size:10px;letter-spacing:.48em;color:#d7c9ff;text-transform:uppercase;margin-bottom:13px}
+h1{font-size:clamp(30px,7vw,62px);font-weight:400;letter-spacing:.14em;margin:0;color:#ffe5f5;text-shadow:0 0 18px #f4b9e6,0 0 44px #b7caff}
+.sub{font-size:clamp(12px,2.2vw,16px);letter-spacing:.32em;color:#dce4ff;margin-top:12px}
+.wish{font-size:clamp(12px,2vw,15px);color:#dfd2ff;letter-spacing:.12em;margin-top:15px}
+.footer{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));width:100%;text-align:center;color:#c9d4ff99;font-size:10px;letter-spacing:.3em}
+@media(max-height:600px){main{padding-top:16px}.wish{margin-top:8px}.sub{margin-top:6px}.footer{bottom:10px}}
+</style></head>
+<body><canvas id="tree" aria-hidden="true"></canvas><div class="overlay"></div>
+<main><div class="kicker">A little light for your winter</div><h1>圣诞快乐</h1><div class="sub">MERRY CHRISTMAS</div><div class="wish">✦ 愿星光与温柔，永远围绕你 ✦</div><div class="footer">MAY YOUR DAYS BE WARM AND BRIGHT · 2026</div></main>
 <script>
-(()=>{const cv=document.getElementById('c'),ctx=cv.getContext('2d');if(!ctx)return;let w,h,dpr,cx,topY,baseY,height,R,rot=0,drag=false,lastX=0,lastT=0,buildStart=0,particles=[],snow=[],stars=[],bursts=[];const palette=['#ffd5ed','#c9eaff','#ddc9ff','#f7bde8','#b9dcff','#e8d5ff','#fff0fa'];const rand=(a,b)=>a+Math.random()*(b-a);
-function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);cx=w*.60;topY=Math.max(h*.23,150);baseY=h*.82;height=baseY-topY;R=Math.min(w*.33,h*.31);buildStart=performance.now();particles=[];for(let i=0;i<30000;i++){let u=Math.random(),tier=Math.floor(u*7),tierU=tier/7,local=u;let edgeWave=.78+.22*Math.sin(tierU*7*Math.PI+1.2);let radius=R*(1-u)*edgeWave*Math.sqrt(Math.random());let a=rand(0,Math.PI*2);let targetX=radius*Math.cos(a),targetZ=radius*Math.sin(a);let startX=rand(-w*.48,w*.48),startY=baseY+rand(25,h*.45),startZ=rand(-R,R);particles.push({u,x:targetX,z:targetZ,a,size:rand(.65,1.65),phase:rand(0,6.28),col:Math.floor(Math.random()*palette.length),sx:startX,sy:startY,sz:startZ,delay:rand(0,1.8),tier})}snow=Array.from({length:w<650?100:180},()=>({x:rand(0,w),y:rand(0,h),r:rand(.6,2),v:rand(.3,1),dx:rand(-.25,.25)}));stars=Array.from({length:w<650?130:260},()=>({x:rand(0,w),y:rand(0,h),r:rand(.4,1.4),phase:rand(0,6.28)}))}
-resize();addEventListener('resize',resize);
-function fireworks(x,y){for(let i=0;i<200;i++){let a=rand(0,6.28),v=rand(1,5);bursts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(45,90),max:90,r:rand(1,2.6),col:palette[Math.floor(Math.random()*palette.length)]})}}
-function frame(t){let dt=Math.min(34,t-(lastT||t));lastT=t;ctx.clearRect(0,0,w,h);if(!drag)rot+=dt*.00032;
-for(let s of stars){ctx.globalAlpha=.2+.6*(.5+.5*Math.sin(t*.001+s.phase));ctx.fillStyle='#e4eaff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill()}
-const batches=palette.map(()=>[]);let progress=Math.min(1,(t-buildStart)/6000);
-for(let p of particles){let k=Math.max(0,Math.min(1,(progress-p.delay*.22)/(.78+p.delay*.15)));k=k*k*(3-2*k);let x=p.sx+(p.x-p.sx)*k,z=p.startZ+(p.z-p.startZ)*k,y=p.sy+(topY+height*(1-p.u)-p.sy)*k;let angle=rot+p.u*1.5;let X=x*Math.cos(angle)-z*Math.sin(angle),Z=x*Math.sin(angle)+z*Math.cos(angle);let perspective=1/(1+Z/(R*5));X*=perspective;let pulse=.72+.28*Math.sin(t*.0024+p.phase);let radius=p.size*(.72+pulse)*perspective;let alpha=k*(.45+.5*pulse);if(alpha>.08)batches[p.col].push([cx+X,y,radius,alpha])}
-ctx.shadowBlur=0;for(let b=0;b<batches.length;b++){ctx.fillStyle=palette[b];ctx.beginPath();for(let p of batches[b]){ctx.globalAlpha=p[3];ctx.moveTo(p[0]+p[2],p[1]);ctx.arc(p[0],p[1],Math.max(.35,p[2]),0,6.28)}ctx.fill()}
-ctx.globalAlpha=.28;ctx.strokeStyle='#d8c4ff';ctx.lineWidth=1.2;ctx.shadowColor='#e6baff';ctx.shadowBlur=10;ctx.beginPath();for(let i=0;i<=700;i++){let u=i/700,a=u*22*Math.PI+rot,x=cx+R*(1-u)*Math.cos(a),y=baseY-height*u;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.shadowBlur=0;
-for(let f of snow){f.y+=f.v*dt/16;f.x+=f.dx*dt/16;if(f.y>h+5){f.y=-5;f.x=rand(0,w)}ctx.globalAlpha=.65;ctx.fillStyle='#edf4ff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill()}
-for(let i=bursts.length-1;i>=0;i--){let b=bursts[i];b.x+=b.vx*dt/16;b.y+=b.vy*dt/16;b.vy+=.025*dt/16;b.life-=dt/16;ctx.globalAlpha=Math.max(0,b.life/b.max);ctx.fillStyle=b.col;ctx.shadowColor=b.col;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.28);ctx.fill();if(b.life<=0)bursts.splice(i,1)}
-ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(frame)}
-cv.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(drag){rot+=(e.clientX-lastX)*.004;lastX=e.clientX}});cv.addEventListener('pointerup',e=>{drag=false;fireworks(e.clientX,e.clientY)});cv.addEventListener('pointercancel',()=>drag=false);requestAnimationFrame(frame)})();
+(()=>{const c=document.getElementById('tree'),x=c.getContext('2d');let w,h,dpr,cx,top,base,H,R,pts=[],snow=[],stars=[],t=0;
+const rand=(a,b)=>a+Math.random()*(b-a),colors=['#ffd5ed','#c9eaff','#ddc9ff','#f7bde8','#b9dcff','#e8d5ff','#fff0fa'];
+function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);cx=w/2;top=Math.max(h*.25,125);base=h*.83;H=base-top;R=Math.min(w*.34,h*.31,225);pts=[];for(let i=0;i<9500;i++){let u=Math.random(),a=rand(0,Math.PI*2),r=R*(1-u)*Math.sqrt(Math.random());pts.push({u,a,r,size:rand(.7,1.8),p:rand(0,6.28),col:Math.floor(Math.random()*colors.length),z:rand(-1,1)})}snow=Array.from({length:Math.max(55,Math.round(w*h/8500))},()=>({x:rand(0,w),y:rand(0,h),r:rand(.5,1.8),v:rand(.35,1.1),dx:rand(-.2,.2)}));stars=Array.from({length:130},()=>({x:rand(0,w),y:rand(0,h),r:rand(.4,1.4),p:rand(0,6.28)}))}
+function draw(){t+=.012;x.clearRect(0,0,w,h);let halo=x.createRadialGradient(cx,h*.58,2,cx,h*.58,R*1.8);halo.addColorStop(0,'rgba(128,104,200,.16)');halo.addColorStop(1,'rgba(5,8,22,0)');x.fillStyle=halo;x.fillRect(0,0,w,h);
+for(let s of stars){x.globalAlpha=.2+.55*(.5+.5*Math.sin(t*1.7+s.p));x.fillStyle='#e4eaff';x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}
+for(let p of pts){let a=p.a+t*.16+p.u*1.1,xx=cx+Math.cos(a)*p.r,yy=top+H*p.u+Math.sin(t*1.8+p.p)*2.2,tw=.55+.45*Math.sin(t*2+p.p);x.globalAlpha=tw*(.58+.3*(p.z+1)/2);x.fillStyle=colors[p.col];x.shadowColor=colors[p.col];x.shadowBlur=5+p.size*3;x.beginPath();x.arc(xx,yy,p.size*(.8+tw*.35),0,6.28);x.fill()}
+x.globalAlpha=1;x.shadowBlur=0;
+x.beginPath();for(let i=0;i<=500;i++){let u=i/500,a=u*18*Math.PI+t*.4,xx=cx+Math.cos(a)*R*u*.9,yy=top+H*u;i?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.strokeStyle='rgba(255,218,160,.4)';x.lineWidth=1.2;x.shadowColor='#e6baff';x.shadowBlur=9;x.stroke();x.shadowBlur=0;
+x.save();x.translate(cx,top-13);x.rotate(Math.sin(t*.5)*.12);x.shadowColor='#ffe6a0';x.shadowBlur=24;x.fillStyle='#fff0b7';x.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?7:17;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.restore();
+x.fillStyle='#795638';x.fillRect(cx-6,base-1,12,27);
+for(let f of snow){f.x+=f.dx;f.y+=f.v;if(f.y>h+4){f.y=-4;f.x=rand(0,w)}x.globalAlpha=.65;x.fillStyle='#fff8e8';x.beginPath();x.arc(f.x,f.y,f.r,0,6.28);x.fill()}x.globalAlpha=1;requestAnimationFrame(draw)}
+addEventListener('resize',resize,{passive:true});resize();draw()})();
 </script></body></html>
